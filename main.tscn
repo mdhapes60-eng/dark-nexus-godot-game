@@ -1,26 +1,18 @@
-[gd_scene load_steps=3 format=3 uid="uid://b7v13k8g3h5xq"]
+[gd_scene load_steps=2 format=3 uid=3://gta6_mockup_main]
 
 [ext_resource type="Script" path="res://main.gd" id="1_script"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_script")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Player" type="CharacterBody2D" parent="."]
 position = Vector2(576, 324)
-zoom = Vector2(1, 1)
 
-[node name="UILayer" type="CanvasLayer" parent="."]
+[node name="ColorRect" type="ColorRect" parent="Player"]
+offset_x = -20.0
+offset_y = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.8, 0.2, 0.2, 1)
 
-[node name="ScoreLabel" type="Label" parent="UILayer"]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 200.0
-offset_bottom = 50.0
-text = "SCORE: 0"
-
-[node name="Instructions" type="Label" parent="UILayer"]
-offset_left = 20.0
-offset_top = 60.0
-offset_right = 500.0
-offset_bottom = 100.0
-text = "WASD/Arrows to Move | Mouse to Aim | Click to Shoot"
+[node name="Camera2D" type="Camera2D" parent="Player"]
