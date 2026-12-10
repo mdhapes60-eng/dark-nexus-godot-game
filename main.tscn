@@ -1,18 +1,55 @@
-[gd_scene load_steps=2 format=3 uid=3://gta6_mockup_main]
+[gd_scene format=3 uid="uid://6h6r2g6n6k0x8"]
+[ext_resource type="Script" path="res://player.gd" id=1]
 
-[ext_resource type="Script" path="res://main.gd" id="1_script"]
+[node name="Main" type="Node3D"]
 
-[node name="Main" type="Node2D"]
-script = ExtResource("1_script")
+[node name="Player" type="CharacterBody3D" parent="."]
+script = ExtResource( 1 )
+position = Vector3( 0, 1, 0 )
 
-[node name="Player" type="CharacterBody2D" parent="."]
-position = Vector2(576, 324)
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player"]
+mesh = PlaneMesh { size = Vector2( 1, 2 ) }
+scale = Vector3( 0.5, 0.5, 0.5 )
 
-[node name="ColorRect" type="ColorRect" parent="Player"]
-offset_x = -20.0
-offset_y = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-color = Color(0.8, 0.2, 0.2, 1)
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Player"]
 
-[node name="Camera2D" type="Camera2D" parent="Player"]
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 5 )
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+light_energy = 2.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Control" type="Control" parent="UI"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 0.0
+margin_top = 0.0
+margin_right = 0.0
+margin_bottom = 0.0
+
+# Left button
+[node name="BtnLeft" type="TouchScreenButton" parent="Control"]
+action = "move_left"
+position = Vector2( 20, 500 )
+size = Vector2( 100, 100 )
+
+# Right button
+[node name="BtnRight" type="TouchScreenButton" parent="Control"]
+action = "move_right"
+position = Vector2( 140, 500 )
+size = Vector2( 100, 100 )
+
+# Jump button
+[node name="BtnJump" type="TouchScreenButton" parent="Control"]
+action = "jump"
+position = Vector2( 880, 500 )
+size = Vector2( 100, 100 )
+
+# Attack button
+[node name="BtnAttack" type="TouchScreenButton" parent="Control"]
+action = "attack"
+position = Vector2( 1000, 500 )
+size = Vector2( 100, 100 )
