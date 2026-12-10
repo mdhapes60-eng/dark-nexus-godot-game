@@ -1,45 +1,51 @@
-extends Node2D
+extends CharacterBody3D
 
-# GTA 6 (Alpha Demo in Godot 4.3)
-# Controls: WASD to Move, SPACE to 'Steal Car', M to open 'Mini-Map'.
+const SPEED = 8.0
+const JUMP_VELOCITY = 5.0
+const GRAVITY = ProjectSettings.get_setting("physics/3d/default_gravity")
 
-var in_vehicle = false
-var speed = 300.0
+var velocity: Vector3 = Vector3.ZERO
 
-@onready var player = $Player
-@onready var rect = $Player/ColorRect
+onready var anim_player: AnimationPlayer = $AnimationPlayer
 
-func _ready():
-	print("Loading Vice City... Welcome to GTA 6 (Godot Edition)!")
-	print("Controls: WASD to walk, SPACE to enter/exit car mode.")
+func _physics_process(delta: float) -> void:
+    var direction: float = 0.0
+    if Input.is_action_pressed("move_left"):
+        direction -= 1.0
+    if Input.is_action_pressed("move_right"):
+        direction += 1.0
 
-func _process(delta):
-	var direction = Vector2.ZERO
-	if Input.is_action_pressed("ui_right") or Input.is_key_pressed(KEY_D):
-		direction.x += 1
-	if Input.is_action_pressed("ui_left") or Input.is_key_pressed(KEY_A):
-		direction.x -= 1
-	if Input.is_action_pressed("ui_down") or Input.is_key_pressed(KEY_S):
-		direction.y += 1
-	if Input.is_action_pressed("ui_up") or Input.is_key_pressed(KEY_W):
-		direction.y -= 1
-	
-	direction = direction.normalized()
-	player.position += direction * speed * delta
-	
-	# Toggle Vehicle Mode (GTA Carjacking feature mockup)
-	if Input.is_key_pressed(KEY_SPACE):
-		in_vehicle = !in_vehicle
-		if in_vehicle:
-			speed = 700.0
-			rect.color = Color(0.2, 0.2, 0.9, 1) # Sports car blue
-			print("Stole a whip! Speed increased.")
-		else:
-			speed = 300.0
-			rect.color = Color(0.8, 0.2, 0.2, 1) # Back to walking
-			print("Exited vehicle.")
+    # Horizontal movement
+    velocity.x = direction * SPEED
 
-func _draw():
-	# Draw some fake city roads and neon lights
-	draw_rect(Rect2(100, 100, 400, 300), Color(0.15, 0.15, 0.15))
-	draw_string(ThemeDB.get_default_font(), Vector2(50, 50), "GTA VI: Godot Edition - Press SPACE to Carjack", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+    # Apply gravity
+    if not is_on_floor():
+        velocity.y -= GRAVITY * delta
+    else:
+        if Input.is_action_just_pressed("jump"):
+            velocity.y = JUMP_VELOCITY
+            if anim_player.has_animation("jump"):
+                anim_player.play("jump")
+        else:
+            # Play run or idle
+            if direction != 0.0:
+                if anim_player.has_animation("run"):
+                    anim_player.play("run")
+            else:
+                if anim_player.has_animation("idle"):
+                    anim_player.play("idle")
+
+    # Attack
+    if Input.is_action_just_pressed("attack"):
+        if anim_player.has_animation("attack"):
+            anim_player.play("attack")
+
+    # Move the character
+    velocity = move_and_slide(velocity, Vector3.UP)
+
+    # Face the movement direction (flip mesh on X)
+    if direction != 0.0:
+        var mesh: MeshInstance3D = $MeshInstance3D
+        var current_scale: Vector3 = mesh.scale
+        current_scale.x = abs(current_scale.x) * sign(direction)
+        mesh.scale = current_scale
