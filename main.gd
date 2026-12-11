@@ -1,51 +1,25 @@
-extends CharacterBody3D
-
-const SPEED = 8.0
-const JUMP_VELOCITY = 5.0
-const GRAVITY = ProjectSettings.get_setting("physics/3d/default_gravity")
-
-var velocity: Vector3 = Vector3.ZERO
-
-onready var anim_player: AnimationPlayer = $AnimationPlayer
-
-func _physics_process(delta: float) -> void:
-    var direction: float = 0.0
-    if Input.is_action_pressed("move_left"):
-        direction -= 1.0
-    if Input.is_action_pressed("move_right"):
-        direction += 1.0
-
-    # Horizontal movement
-    velocity.x = direction * SPEED
-
-    # Apply gravity
-    if not is_on_floor():
-        velocity.y -= GRAVITY * delta
-    else:
-        if Input.is_action_just_pressed("jump"):
-            velocity.y = JUMP_VELOCITY
-            if anim_player.has_animation("jump"):
-                anim_player.play("jump")
-        else:
-            # Play run or idle
-            if direction != 0.0:
-                if anim_player.has_animation("run"):
-                    anim_player.play("run")
-            else:
-                if anim_player.has_animation("idle"):
-                    anim_player.play("idle")
-
-    # Attack
-    if Input.is_action_just_pressed("attack"):
-        if anim_player.has_animation("attack"):
-            anim_player.play("attack")
-
-    # Move the character
-    velocity = move_and_slide(velocity, Vector3.UP)
-
-    # Face the movement direction (flip mesh on X)
-    if direction != 0.0:
-        var mesh: MeshInstance3D = $MeshInstance3D
-        var current_scale: Vector3 = mesh.scale
-        current_scale.x = abs(current_scale.x) * sign(direction)
-        mesh.scale = current_scale
+extends Node3D
+@onready var wolf=$Wolf
+@onready var cam=$Camera3D
+@onready var joy=$HUD/Joystick
+@onready var hp_lbl=$HUD/TopBar/HP
+@onready var xp_lbl=$HUD/TopBar/XP
+var xp:=0
+var hp:=100
+var speed:=8.5
+func _physics_process(delta):
+	var dir=Vector3(joy.output.x,0,joy.output.y)
+	if Input.is_action_pressed("ui_left"): dir.x-=1
+	if Input.is_action_pressed("ui_right"): dir.x+=1
+	if Input.is_action_pressed("ui_up"): dir.z-=1
+	if Input.is_action_pressed("ui_down"): dir.z+=1
+	if dir.length()>0.1:
+		dir=dir.normalized()
+		wolf.position+=dir*speed*delta
+		wolf.look_at(wolf.position+dir,Vector3.UP)
+	cam.position=cam.position.lerp(wolf.position+Vector3(0,6,10),6.0*delta)
+	cam.look_at(wolf.position+Vector3(0,1,0))
+func _on_attack_pressed():
+	xp+=25
+	xp_lbl.text="XP: "+str(xp)
+	hp_lbl.text="HP: "+str(hp)+"%"
